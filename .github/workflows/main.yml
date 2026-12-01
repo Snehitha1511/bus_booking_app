@@ -1,4 +1,6 @@
+
 name: Build APK
+
 on:
   push:
     branches: [main]
@@ -9,29 +11,44 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@v2
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: Generate Android platform files
+
+      - name: Generate Android files
+        working-directory: bus_booking
         run: flutter create . --platforms=android --project-name bus_booking
-      - name: Add INTERNET permission
-        run: |
-          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
-      - run: flutter pub get
-      - run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
+
+      - name: Get dependencies
+        working-directory: bus_booking
+        run: flutter pub get
+
+      - name: Build Bus Booking APK
+        working-directory: bus_booking
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: bus-booking-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-      - name: Publish release
+          path: bus_booking/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Publish APK Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: Bus Booking APK
-          files: build/app/outputs/flutter-apk/app-release.apk
+          files: bus_booking/build/app/outputs/flutter-apk/app-release.apk
+          
